@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm'
+import { eq, sql } from 'drizzle-orm'
 import { UserSyncRequestData } from "./types"
 import { userInfo } from "../../db/schema"
 import { isValidNicknameFormat } from "../../utils/nickname"
@@ -17,14 +17,14 @@ export async function updateUserNickname(db: DbClient, userId: string, rawNickna
         await db.update(userInfo).set({ nickname: null, updateDate: now }).where(eq(userInfo.id, userId))
         return { code: 0, msg: 'Success', nickname: null }
     }
-    const trimmed = rawNickname.trim().toLowerCase()
+    const trimmed = rawNickname.trim()
     if (!isValidNicknameFormat(trimmed)) {
         return { code: 1, msg: 'Nickname may not contain spaces or URL-reserved characters, and is limited to 32 characters' }
     }
     const taken = await db
         .select({ id: userInfo.id })
         .from(userInfo)
-        .where(eq(userInfo.nickname, trimmed))
+        .where(sql`lower(${userInfo.nickname}) = lower(${trimmed})`)
         .limit(1)
     if (taken.length > 0 && taken[0].id !== userId) {
         return { code: 1, msg: 'Nickname is already in use' }
@@ -61,14 +61,14 @@ export async function syncUserData(db: DbClient, userData: UserSyncRequestData):
     } else {
         let nickname: string | null = null
         if (userData.nickname !== undefined && userData.nickname !== '') {
-            const trimmed = userData.nickname.trim().toLowerCase()
+            const trimmed = userData.nickname.trim()
             if (!isValidNicknameFormat(trimmed)) {
                 return { code: 1, msg: 'Nickname may not contain spaces or URL-reserved characters, and is limited to 32 characters' }
             }
             const taken = await db
                 .select({ id: userInfo.id })
                 .from(userInfo)
-                .where(eq(userInfo.nickname, trimmed))
+                .where(sql`lower(${userInfo.nickname}) = lower(${trimmed})`)
                 .limit(1)
             if (taken.length > 0) {
                 return { code: 1, msg: 'Nickname is already in use' }
