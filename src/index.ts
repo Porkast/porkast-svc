@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import { userRouter } from './api/user/route'
+import { avatarRouter } from './api/avatar/route'
 import { authRouter } from './api/auth/route'
 import { subscribeRouter } from './api/subscribe/route'
 import { playlistRoute } from './api/playlist/route'
@@ -42,6 +43,7 @@ app.use('*', async (c, next) => {
 })
 
 app.route('/api/user', userRouter)
+app.route('/api/avatar', avatarRouter)
 app.route('/api/auth', authRouter)
 app.route('/api/subscribe', subscribeRouter)
 app.route('/api/playlist', playlistRoute)

@@ -49,7 +49,8 @@ export async function syncUserData(db: DbClient, userData: UserSyncRequestData):
             if (result.code !== 0) return result
             updateData.nickname = result.nickname
         }
-        if (userData.avatar) updateData.avatar = userData.avatar
+        // Avatars are managed by the R2-backed upload endpoint (/api/avatar/me);
+        // stale client caches must not overwrite them here.
         if (userData.phone) updateData.phone = userData.phone
         if (userData.password) updateData.password = userData.password
         if (userData.email !== undefined) updateData.email = userData.email

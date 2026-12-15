@@ -1,7 +1,8 @@
-import type { D1Database, SendEmail } from '@cloudflare/workers-types'
+import type { D1Database, SendEmail, R2Bucket } from '@cloudflare/workers-types'
 
 export interface Env {
   DB: D1Database
+  AVATARS: R2Bucket
   EMAIL?: SendEmail
   SUB_UPDATE_QUEUE: Queue<SubUpdateQueueMessage>
   TELEGRAM_STATE: KVNamespace
