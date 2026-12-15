@@ -1,4 +1,4 @@
-import { eq, or } from 'drizzle-orm'
+import { and, eq, or } from 'drizzle-orm'
 import { FeedItem, FeedItemDto } from "../models/feeds"
 import { mapFeedItemDtoToFeedItem } from "../utils/feed_item"
 import * as schema from './schema'
@@ -77,10 +77,13 @@ export async function getFeedItemByIdentifiers(
     .select()
     .from(schema.feedItem)
     .where(
-      or(
+      and(
         eq(schema.feedItem.channelId, channelId),
-        eq(schema.feedItem.id, guid),
-      )
+        or(
+          eq(schema.feedItem.guid, guid),
+          eq(schema.feedItem.id, guid),
+        ),
+      ),
     )
     .limit(1)
 

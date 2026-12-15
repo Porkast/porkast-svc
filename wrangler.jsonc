@@ -54,6 +54,12 @@
 			"id": "9135af4ce7db496381846e68f6c8a42b"
 		}
 	],
+	"r2_buckets": [
+		{
+			"binding": "AVATARS",
+			"bucket_name": "porkast-avatars"
+		}
+	],
 	"durable_objects": {
 		"bindings": [
 			{

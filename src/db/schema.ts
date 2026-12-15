@@ -135,7 +135,7 @@ export const userPlaylistItem = sqliteTable('user_playlist_item', {
   regDate: text('reg_date'),
   status: integer('status').default(1),
 }, (table) => ({
-  playlistIdUnique: uniqueIndex('upi_idx_playlist_id').on(table.playlistId),
+  playlistIdItemUnique: uniqueIndex('upi_idx_playlist_id_item_id').on(table.playlistId, table.itemId),
 }))
 
 export const userSubscription = sqliteTable('user_subscription', {

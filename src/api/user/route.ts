@@ -34,14 +34,14 @@ userRouter.get('/info/:userRef', async (c) => {
     }
 
     const db = createDb(c.env.DB)
-    const ref = userRef.trim().toLowerCase()
+    const ref = userRef.trim()
     const queryData = await db
         .select()
         .from(userInfo)
         .where(
             or(
-                eq(userInfo.id, ref),
-                eq(userInfo.nickname, ref)
+                eq(userInfo.id, ref.toLowerCase()),
+                sql`lower(${userInfo.nickname}) = lower(${ref})`
             )
         )
         .limit(1)

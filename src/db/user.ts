@@ -1,4 +1,4 @@
-import { eq, or } from 'drizzle-orm'
+import { eq, or, sql } from 'drizzle-orm'
 import { UserInfo, TelegramUser } from "../api/user/types"
 import { UserAlreadyExistsError } from "./types"
 import { NICKNAME_MAX_LENGTH, normalizeNickname } from "../utils/nickname"
@@ -29,12 +29,17 @@ export async function getUserInfoByTelegramId(db: DbClient, telegramId: string):
 }
 
 export async function getUserRowByRef(db: DbClient, userRef: string) {
-  const ref = (userRef || '').trim().toLowerCase()
+  const ref = (userRef || '').trim()
   if (!ref) return null
   const rows = await db
     .select()
     .from(schema.userInfo)
-    .where(or(eq(schema.userInfo.id, ref), eq(schema.userInfo.nickname, ref)))
+    .where(
+      or(
+        eq(schema.userInfo.id, ref.toLowerCase()),
+        sql`lower(${schema.userInfo.nickname}) = lower(${ref})`,
+      ),
+    )
     .limit(1)
   return rows[0] || null
 }
@@ -64,7 +69,7 @@ export async function ensureUniqueNickname(db: DbClient, desired: string | null,
     const existing = await db
       .select({ id: schema.userInfo.id })
       .from(schema.userInfo)
-      .where(eq(schema.userInfo.nickname, nickname))
+      .where(sql`lower(${schema.userInfo.nickname}) = lower(${nickname})`)
       .limit(1)
     if (existing.length === 0 || existing[0].id === excludeUserId) {
       return nickname
