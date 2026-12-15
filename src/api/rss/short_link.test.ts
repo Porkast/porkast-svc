@@ -134,4 +134,17 @@ describe('resolveShortLink()', () => {
         queryUserKeywordSubscriptionDetailMock.mockRejectedValue(new Error('Subscription not found'))
         expect(await resolveShortLink(fakeDb, 'abc12345')).toBeNull()
     })
+
+    it('resolves subscription with real userId when share_code stores a nickname', async () => {
+        resolveShareCodeMock.mockResolvedValue(
+            makeShare({ userId: 'janedoe', feedType: 'subscription', feedRef: 'AI' })
+        )
+        getUserRowByRefMock.mockResolvedValue({ id: 'user-1234', nickname: 'janedoe' })
+        queryUserKeywordSubscriptionDetailMock.mockResolvedValue({ Status: 1 })
+
+        expect(await resolveShortLink(fakeDb, 'abc12345')).toEqual({
+            path: '/api/rss/subscription/janedoe/AI',
+        })
+        expect(queryUserKeywordSubscriptionDetailMock).toHaveBeenCalledWith(fakeDb, 'user-1234', 'AI')
+    })
 })

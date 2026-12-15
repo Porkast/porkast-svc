@@ -43,6 +43,11 @@ export async function resolveShortLink(db: DbClient, code: string): Promise<Reso
     return null
   }
 
+  // share_code.user_id may be either the real user id (UUID) or a nickname
+  // captured from a share page URL; resolve it to a real user row first.
+  const user = await getUserRowByRef(db, share.userId)
+  const resolvedUserId = user?.id || share.userId
+
   if (share.feedType === 'playlist') {
     const playlist = await queryPlaylistByPlaylistId(db, share.feedRef)
     if (!playlist || playlist.Status !== 1) {
@@ -52,7 +57,7 @@ export async function resolveShortLink(db: DbClient, code: string): Promise<Reso
 
   if (share.feedType === 'subscription') {
     try {
-      const subscription = await queryUserKeywordSubscriptionDetail(db, share.userId, share.feedRef)
+      const subscription = await queryUserKeywordSubscriptionDetail(db, resolvedUserId, share.feedRef)
       if (subscription.Status !== 1) {
         return null
       }
