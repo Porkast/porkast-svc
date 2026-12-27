@@ -15,6 +15,10 @@ export const UserNicknameSchema = z.object({
     nickname: z.string(),
 })
 
+export const UserAvatarSchema = z.object({
+    avatar: z.string().max(2048),
+})
+
 export type UserSyncRequestData = z.infer<typeof UserSyncSchema>
 
 export type TelegramUser = {

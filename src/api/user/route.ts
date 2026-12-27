@@ -1,9 +1,9 @@
 import { Hono } from "hono"
 import { zValidator } from '@hono/zod-validator';
 import { eq, and, or, sql } from 'drizzle-orm';
-import { UserSyncRequestData, UserSyncSchema, UserNicknameSchema } from "./types";
+import { UserSyncRequestData, UserSyncSchema, UserNicknameSchema, UserAvatarSchema } from "./types";
 import { getUserInfoByTelegramId } from "../../db/user";
-import { syncUserData, updateUserNickname } from "./user";
+import { syncUserData, updateUserAvatar, updateUserNickname } from "./user";
 import { getBearerToken, getSessionUser } from "../auth/auth";
 import { userInfo, userSubscription, userListenLater, userPlaylist } from "../../db/schema";
 import { createDb } from "../../db/client";
@@ -82,6 +82,34 @@ userRouter.patch('/me/nickname', zValidator('json', UserNicknameSchema), async (
             code: 0,
             msg: 'Success',
             data: { nickname: result.nickname }
+        })
+    } catch (error) {
+        return c.json({
+            code: 1,
+            msg: error instanceof Error ? error.message : String(error)
+        })
+    }
+})
+
+userRouter.patch('/me/avatar', zValidator('json', UserAvatarSchema), async (c) => {
+    const token = getBearerToken(c.req.header('Authorization'))
+    if (!token) {
+        return c.json({ code: 1, msg: 'Unauthorized' }, 401)
+    }
+
+    const user = await getSessionUser(c.env, token)
+    if (!user) {
+        return c.json({ code: 1, msg: 'Invalid session' }, 401)
+    }
+
+    const body: { avatar: string } = await c.req.json()
+    try {
+        const db = createDb(c.env.DB)
+        const result = await updateUserAvatar(db, user.userId, body.avatar)
+        return c.json({
+            code: 0,
+            msg: 'Success',
+            data: { avatar: result.avatar || '' }
         })
     } catch (error) {
         return c.json({
