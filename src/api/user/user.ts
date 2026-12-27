@@ -10,6 +10,17 @@ export type SyncUserDataResult = {
 }
 
 export type UpdateNicknameResult = SyncUserDataResult & { nickname?: string | null }
+export type UpdateAvatarResult = SyncUserDataResult & { avatar?: string | null }
+
+export async function updateUserAvatar(db: DbClient, userId: string, rawAvatar: string): Promise<UpdateAvatarResult> {
+    const trimmed = rawAvatar.trim()
+    const avatar = trimmed === '' ? null : trimmed
+    await db
+        .update(userInfo)
+        .set({ avatar, updateDate: new Date().toISOString() })
+        .where(eq(userInfo.id, userId))
+    return { code: 0, msg: 'Success', avatar }
+}
 
 export async function updateUserNickname(db: DbClient, userId: string, rawNickname: string): Promise<UpdateNicknameResult> {
     const now = new Date().toISOString()
